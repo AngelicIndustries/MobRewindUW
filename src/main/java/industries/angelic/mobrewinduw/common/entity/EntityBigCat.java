@@ -36,6 +36,7 @@ public final class EntityBigCat extends EntityUntamed {
 
     public static final Species[] SPECIES = {
         Species.of("cave_lion", 1.1F, 1, 9, 45, Activity.DIURNAL, 3, 0, "minecraft:beef", Type.CONIFEROUS, Type.SNOWY)
+            .notIn(Type.MOUNTAIN)
             .flag(DIMORPHISM),
         Species.of("jaguar", 0.9F, 5, 8, 40, Activity.CREPUSCULAR, 1, 30, "minecraft:porkchop", Type.JUNGLE),
         Species.of(
@@ -49,10 +50,13 @@ public final class EntityBigCat extends EntityUntamed {
             30,
             "minecraft:porkchop",
             Type.CONIFEROUS,
-            Type.SAVANNA),
+            Type.SAVANNA,
+            Type.JUNGLE),
         Species.of("lion", 1.0F, 3, 8, 40, Activity.DIURNAL, 4, 20, "minecraft:beef", Type.SAVANNA)
+            .notIn(Type.JUNGLE)
             .flag(DIMORPHISM),
-        Species.of("marsupial_lion", 0.8F, 1, 6, 25, Activity.NOCTURNAL, 1, 0, "minecraft:chicken", Type.JUNGLE)
+        Species.of("marsupial_lion", 0.8F, 1, 6, 25, Activity.NOCTURNAL, 1, 0, "minecraft:chicken")
+            .inBiomesNamed("eucalyptus", "outback")
             .flag(MEOWS),
         Species
             .of(
@@ -65,28 +69,18 @@ public final class EntityBigCat extends EntityUntamed {
                 1,
                 0,
                 "etfuturum:rabbit,minecraft:chicken",
+                Type.MOUNTAIN,
                 Type.MESA,
                 Type.FOREST,
                 Type.CONIFEROUS)
+            .notIn(Type.SNOWY)
             .flag(MEOWS),
         Species.of("sabertooth", 1.0F, 1, 9, 40, Activity.DIURNAL, 1, 0, "minecraft:beef", Type.CONIFEROUS),
         Species
-            .of(
-                "snow_leopard",
-                0.8F,
-                5,
-                8,
-                30,
-                Activity.NOCTURNAL,
-                1,
-                0,
-                "minecraft:beef",
-                Type.SNOWY,
-                Type.CONIFEROUS,
-                Type.MOUNTAIN)
+            .of("snow_leopard", 0.8F, 5, 8, 30, Activity.NOCTURNAL, 1, 0, "minecraft:beef", Type.SNOWY, Type.CONIFEROUS)
             .flag(FLUFFY_TAIL | MEOWS),
-        Species
-            .of("tiger", 1.1F, 3, 9, 40, Activity.DIURNAL, 1, 0, "minecraft:porkchop", Type.JUNGLE, Type.CONIFEROUS) };
+        Species.of("tiger", 1.1F, 3, 9, 40, Activity.DIURNAL, 1, 0, "minecraft:porkchop", Type.JUNGLE, Type.CONIFEROUS)
+            .inBiomesNamed("bamboo") };
 
     public static final Animation ATTACK_POUNCE = Animation.create(42);
     public static final Animation ATTACK_MAUL = Animation.create(22);

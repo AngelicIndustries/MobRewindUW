@@ -1,11 +1,18 @@
 package industries.angelic.mobrewinduw.gametest;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.function.Function;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityList;
+import net.minecraft.entity.EnumCreatureType;
+import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.item.EntityBoat;
 import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.passive.EntityChicken;
 import net.minecraft.entity.passive.EntityCow;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -29,13 +36,17 @@ import industries.angelic.mobrewinduw.common.entity.EntityBear;
 import industries.angelic.mobrewinduw.common.entity.EntityBigCat;
 import industries.angelic.mobrewinduw.common.entity.EntityBlindBear;
 import industries.angelic.mobrewinduw.common.entity.EntityCamel;
+import industries.angelic.mobrewinduw.common.entity.EntityGiantSalamander;
 import industries.angelic.mobrewinduw.common.entity.EntityHippo;
+import industries.angelic.mobrewinduw.common.entity.EntityManatee;
 import industries.angelic.mobrewinduw.common.entity.EntityUntamed;
+import industries.angelic.mobrewinduw.common.entity.EntityWildebeest;
 import industries.angelic.mobrewinduw.common.entity.Species;
+import industries.angelic.mobrewinduw.common.entity.SpeciesPicker;
 import industries.angelic.mobrewinduw.common.item.UWItems;
 import industries.angelic.mobrewinduw.config.UWConfig;
 
-/** The bear, the big cat, the camel and the hippo: what each is known for, saving, and what a crowd costs. */
+/** What each animal is known for, saving, and what a crowd costs. */
 public final class UntamedWildsGameTests {
 
     private static final int BLACK_BEAR = 0, BLIND = 1, CAVE_BEAR = 3, PANDA = 4, TIGER = 8, DROMEDARY = 1;
@@ -110,6 +121,15 @@ public final class UntamedWildsGameTests {
         eggs(t, UWItems.BIG_CAT_SPAWN_EGG, EntityBigCat.SPECIES, EntityBigCat.class, "big_cat", 0);
         t.fill(-10, 3, -2, 10, 3, 6, Blocks.stone);
         eggs(t, UWItems.BEAR_SPAWN_EGG, EntityBear.SPECIES, EntityBear.class, "bear", 4);
+        eggs(t, UWItems.MANATEE_SPAWN_EGG, EntityManatee.SPECIES, EntityManatee.class, "manatee", -4);
+        eggs(
+            t,
+            UWItems.GIANT_SALAMANDER_SPAWN_EGG,
+            EntityGiantSalamander.SPECIES,
+            EntityGiantSalamander.class,
+            "giant_salamander",
+            -8);
+        eggs(t, UWItems.WILDEBEEST_SPAWN_EGG, EntityWildebeest.SPECIES, EntityWildebeest.class, "wildebeest", -12);
         ItemStack hippo = new ItemStack(UWItems.HIPPO_SPAWN_EGG, 1, 0);
         t.check(
             hippo.getUnlocalizedName()
@@ -130,6 +150,8 @@ public final class UntamedWildsGameTests {
             t.check(
                 mob != null && mob.getVariant() == i,
                 kind + " egg " + i + " spawned " + (mob == null ? "nothing" : mob.getSpecies().name));
+            String id = mob instanceof EntityBlindBear ? "blind_bear" : kind;
+            t.check(("mobrewinduw." + id).equals(EntityList.getEntityString(mob)), "wrong entity id for " + id);
             t.check(
                 stack.getUnlocalizedName()
                     .equals("item.spawn_egg_" + kind + "." + species[i].name),
@@ -181,7 +203,7 @@ public final class UntamedWildsGameTests {
             System.arraycopy(saved, 0, chunk.getBiomeArray(), 0, saved.length);
             BiomeGenBase.getBiomeGenArray()[id] = null;
         });
-        java.util.Arrays.fill(chunk.getBiomeArray(), (byte) id);
+        Arrays.fill(chunk.getBiomeArray(), (byte) id);
         t.check(
             t.world()
                 .getBiomeGenForCoords((int) Math.floor(t.x(0)), (int) Math.floor(t.z(0))) == bamboo,
@@ -196,17 +218,171 @@ public final class UntamedWildsGameTests {
             .succeed();
     }
 
-    @GameTest(timeout = 20, description = "blind bears are their own mob and spawn only in dark caves below y 53")
+    @GameTest(timeout = 20, description = "each group rolls from the column biome and keeps its first member's species")
+    public static void speciesByColumn(TestContext t) {
+        Chunk chunk = t.world()
+            .getChunkFromBlockCoords((int) Math.floor(t.x(0)), (int) Math.floor(t.z(0)));
+        byte[] saved = chunk.getBiomeArray()
+            .clone();
+        t.onEnd(() -> System.arraycopy(saved, 0, chunk.getBiomeArray(), 0, saved.length));
+        Arrays.fill(chunk.getBiomeArray(), (byte) BiomeGenBase.savanna.biomeID);
+        EntityBigCat cat = new EntityBigCat(t.world());
+        cat.setLocationAndAngles(t.x(0), t.y(0), t.z(0), 0, 0);
+        cat.getRNG()
+            .setSeed(7L);
+        IEntityLivingData pride = null;
+        int lions = 0;
+        for (int i = 0; i < 64; i++) {
+            IEntityLivingData group = cat.onSpawnWithEgg(null);
+            String name = cat.getSpecies().name;
+            if (name.equals("lion")) {
+                pride = group;
+                lions++;
+            } else t.check(name.equals("leopard"), "a savanna rolled " + name);
+        }
+        t.check(lions > 0 && lions < 64, "only one savanna species rolled");
+        Arrays.fill(chunk.getBiomeArray(), (byte) BiomeGenBase.forest.biomeID);
+        EntityBigCat other = new EntityBigCat(t.world());
+        other.setLocationAndAngles(t.x(0), t.y(0), t.z(0), 0, 0);
+        other.onSpawnWithEgg(pride);
+        t.check(
+            !other.isDead && other.getSpecies().name.equals("lion"),
+            "the group changed species across the biome boundary");
+        other.onSpawnWithEgg(null);
+        t.check(other.getSpecies().name.equals("puma"), "a fresh group ignored the new biome");
+        t.sequence()
+            .succeed();
+    }
+
+    // Forge looks types up by id. Borrow them without registering a new biome or changing the dictionary.
+    private static BiomeGenBase biome(BiomeGenBase like, String name, float temperature, float rain) {
+        BiomeGenBase biome = new BiomeGenBase(like.biomeID, false) {};
+        biome.biomeName = name;
+        biome.temperature = temperature;
+        biome.rainfall = rain;
+        return biome;
+    }
+
+    private static void choices(TestContext t, BiomeGenBase biome, Species[] kind, String... expected) {
+        List<String> names = new ArrayList<>();
+        for (Species species : SpeciesPicker.matching(kind, biome)) names.add(species.name);
+        t.check(
+            names.equals(Arrays.asList(expected)),
+            biome.biomeName + " gave " + names + ", expected " + Arrays.toString(expected));
+    }
+
+    @GameTest(timeout = 20, description = "savannas, wet forests and bamboo take precedence over generic forest tags")
+    public static void tropicalSpecies(TestContext t) {
+        for (BiomeGenBase savanna : new BiomeGenBase[] { BiomeGenBase.savanna,
+            biome(BiomeGenBase.forest, "Baobab Savanna", 2, 0.35F), biome(BiomeGenBase.forest, "Dry Bushland", 1.5F, 0),
+            biome(BiomeGenBase.forest, "Scrub", 1.2F, 0.1F) }) {
+            choices(t, savanna, EntityBigCat.SPECIES, "leopard", "lion");
+            choices(t, savanna, EntityBear.SPECIES);
+            choices(t, savanna, EntityHippo.SPECIES, "common");
+        }
+        for (BiomeGenBase jungle : new BiomeGenBase[] { BiomeGenBase.jungleEdge,
+            biome(BiomeGenBase.forest, "Rainforest", 0.95F, 0.9F),
+            biome(BiomeGenBase.savanna, "Watery Wilds", 1.1F, 0.45F),
+            biome(BiomeGenBase.forest, "Lowland", 1.1F, 0.95F) }) {
+            choices(t, jungle, EntityBigCat.SPECIES, "jaguar", "leopard", "tiger");
+            choices(t, jungle, EntityBear.SPECIES, "panda", "sun");
+        }
+        choices(t, biome(BiomeGenBase.savanna, "Watery Wilds", 1.1F, 0.45F), EntityHippo.SPECIES, "common");
+        choices(
+            t,
+            biome(BiomeGenBase.savanna, "Floodplain", 1.1F, 0.95F),
+            EntityBigCat.SPECIES,
+            "jaguar",
+            "leopard",
+            "tiger");
+        BiomeGenBase bamboo = biome(BiomeGenBase.extremeHills, "Bamboo Basin", 1.1F, 0.45F);
+        choices(t, bamboo, EntityBigCat.SPECIES, "tiger");
+        choices(t, bamboo, EntityBear.SPECIES, "panda");
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(timeout = 20, description = "forests, taiga, snowy mountains and deserts get their own species")
+    public static void forestMountainAndDesertSpecies(TestContext t) {
+        choices(t, BiomeGenBase.forest, EntityBigCat.SPECIES, "puma");
+        choices(t, BiomeGenBase.forest, EntityBear.SPECIES, "black");
+        choices(t, BiomeGenBase.extremeHills, EntityBigCat.SPECIES, "puma");
+        choices(t, BiomeGenBase.extremeHills, EntityBear.SPECIES, "brown", "cave", "spectacled");
+        choices(t, BiomeGenBase.iceMountains, EntityBigCat.SPECIES, "snow_leopard");
+        BiomeGenBase peaks = biome(BiomeGenBase.extremeHills, "High Crags", 0.05F, 0.72F);
+        choices(t, peaks, EntityBigCat.SPECIES, "snow_leopard");
+        choices(t, peaks, EntityBear.SPECIES, "polar");
+        BiomeGenBase taiga = biome(BiomeGenBase.forest, "Boreal Taiga", 0.5F, 0.4F);
+        choices(t, taiga, EntityBear.SPECIES, "black", "brown", "cave");
+        choices(t, taiga, EntityBigCat.SPECIES, "cave_lion", "leopard", "puma", "sabertooth", "snow_leopard", "tiger");
+        choices(t, BiomeGenBase.coldTaiga, EntityBear.SPECIES, "polar");
+        choices(t, biome(BiomeGenBase.forest, "Eucalyptus Forest", 1, 0.6F), EntityBigCat.SPECIES, "marsupial_lion");
+        choices(t, BiomeGenBase.mesa, EntityCamel.SPECIES);
+        choices(t, BiomeGenBase.icePlains, EntityCamel.SPECIES);
+        choices(t, BiomeGenBase.desert, EntityCamel.SPECIES, "dromedary", "wild_bactrian");
+        choices(
+            t,
+            biome(BiomeGenBase.plains, "Desert Dunes", 1.1F, 0.45F),
+            EntityCamel.SPECIES,
+            "dromedary",
+            "wild_bactrian");
+        choices(
+            t,
+            biome(BiomeGenBase.desert, "Salt Flats", 1.1F, 0.45F),
+            EntityCamel.SPECIES,
+            "bactrian",
+            "dromedary",
+            "wild_bactrian");
+        choices(t, biome(BiomeGenBase.plains, "Wasteland", 0.6F, 0.05F), EntityCamel.SPECIES, "bactrian");
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(timeout = 20, description = "an exact biome override takes priority per kind, even over bamboo")
+    public static void speciesOverrides(TestContext t) {
+        String[] saved = UWConfig.speciesOverrides;
+        t.onEnd(() -> {
+            UWConfig.speciesOverrides = saved;
+            SpeciesPicker.loadOverrides();
+        });
+        UWConfig.speciesOverrides = new String[] { " Test Bamboo = lion, leopard, lion, brown", "Plains=blind",
+            "Forest=lion,black,wildebeest.black,dugong,japanese" };
+        SpeciesPicker.loadOverrides();
+        BiomeGenBase bamboo = biome(BiomeGenBase.forest, "Test Bamboo", 0.9F, 0.9F);
+        choices(t, bamboo, EntityBear.SPECIES, "brown");
+        choices(t, bamboo, EntityBigCat.SPECIES, "leopard", "lion");
+        choices(t, BiomeGenBase.plains, EntityBear.SPECIES);
+        choices(t, BiomeGenBase.forest, EntityBear.SPECIES, "black");
+        choices(t, BiomeGenBase.forest, EntityBigCat.SPECIES, "lion");
+        choices(t, BiomeGenBase.forest, EntityWildebeest.SPECIES, "black");
+        choices(t, BiomeGenBase.forest, EntityManatee.SPECIES, "dugong");
+        choices(t, BiomeGenBase.forest, EntityGiantSalamander.SPECIES, "japanese");
+        choices(t, BiomeGenBase.birchForest, EntityBigCat.SPECIES, "puma");
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(timeout = 20, description = "blind bears need a dark cave under deep cover at any height")
     public static void blindBearsLiveUnderground(TestContext t) {
-        t.check(t.y(0) < EntityBlindBear.UNDERGROUND, "the arena is too high for this test");
-        // A closed stone room: dark, out of the sky, a stone floor.
-        t.fill(-2, -1, -2, 2, 3, 2, Blocks.stone);
-        t.fill(-1, 0, -1, 1, 2, 1, Blocks.air);
-        EntityBlindBear cave = new EntityBlindBear(t.world());
-        cave.setLocationAndAngles(t.x(0), t.y(0), t.z(0), 0, 0);
-        t.check(cave.getCanSpawnHere(), "it may not spawn in a dark cave");
-        cave.onSpawnWithEgg(null);
-        t.check(cave.getVariant() == BLIND && !cave.isDead, "it isn't a living blind bear in the cave");
+        for (int y : new int[] { 0, 160 - (int) t.y(0) }) {
+            t.fill(-2, y - 1, -2, 2, y + 3, 2, Blocks.stone);
+            t.fill(-1, y, -1, 1, y + 2, 1, Blocks.air);
+            EntityBlindBear shallow = new EntityBlindBear(t.world());
+            shallow.setLocationAndAngles(t.x(0), t.y(y), t.z(0), 0, 0);
+            t.check(!shallow.getCanSpawnHere(), "a thin roof counts as a cave");
+            shallow.onSpawnWithEgg(null);
+            t.check(shallow.isDead, "world generation could put one under a thin roof");
+            t.fill(0, y + 4, 0, 0, y + 10, 0, Blocks.stone);
+            EntityBlindBear cave = new EntityBlindBear(t.world());
+            cave.setLocationAndAngles(t.x(0), t.y(y), t.z(0), 0, 0);
+            t.check(cave.getCanSpawnHere(), "it may not spawn in a dark cave at " + t.y(y));
+            cave.onSpawnWithEgg(null);
+            t.check(cave.getVariant() == BLIND && !cave.isDead, "it isn't a living blind bear in the cave");
+            t.setBlock(1, y + 1, 0, Blocks.glowstone);
+            t.check(!cave.getCanSpawnHere(), "it may spawn in a lit cave");
+            t.fill(-2, y - 1, -2, 2, y + 10, 2, Blocks.air);
+            if (y == 0) t.fill(-2, -1, -2, 2, -1, 2, Blocks.grass);
+        }
         EntityBlindBear open = new EntityBlindBear(t.world());
         open.setLocationAndAngles(t.x(10), t.y(0), t.z(10), 0, 0);
         t.check(!open.getCanSpawnHere(), "it may spawn under the sky");
@@ -624,6 +800,258 @@ public final class UntamedWildsGameTests {
     @GameTest(timeout = 40, description = "a hippo keeps its species, skin, size and sleep through a reload")
     public static void hippoReloads(TestContext t) {
         reloads(t, EntityHippo::new);
+    }
+
+    @GameTest(timeout = 20, description = "sirenians, stream salamanders and savanna herds choose by habitat")
+    public static void waterAndSavannaSpecies(TestContext t) {
+        choices(
+            t,
+            biome(BiomeGenBase.river, "Warm River", 1, 0.6F),
+            EntityManatee.SPECIES,
+            "african",
+            "amazon",
+            "west");
+        choices(t, BiomeGenBase.jungle, EntityManatee.SPECIES, "amazon");
+        choices(
+            t,
+            biome(BiomeGenBase.swampland, "Mangrove Swamp", 0.8F, 1),
+            EntityManatee.SPECIES,
+            "african",
+            "dugong",
+            "west");
+        choices(t, BiomeGenBase.beach, EntityManatee.SPECIES, "african", "west");
+        choices(
+            t,
+            biome(BiomeGenBase.ocean, "Lukewarm Ocean", 0.5F, 0.5F),
+            EntityManatee.SPECIES,
+            "african",
+            "dugong",
+            "west");
+        choices(t, biome(BiomeGenBase.ocean, "Cold Ocean", 0.5F, 0.5F), EntityManatee.SPECIES, "steller");
+        choices(t, BiomeGenBase.frozenOcean, EntityManatee.SPECIES, "steller");
+        choices(t, BiomeGenBase.frozenRiver, EntityManatee.SPECIES);
+        for (BiomeGenBase biome : new BiomeGenBase[] { BiomeGenBase.frozenRiver, BiomeGenBase.river,
+            BiomeGenBase.extremeHills, BiomeGenBase.forest, biome(BiomeGenBase.plains, "Alpine Creek", 0.3F, 0.6F) })
+            choices(t, biome, EntityGiantSalamander.SPECIES, "chinese", "hellbender", "japanese");
+        choices(t, BiomeGenBase.ocean, EntityGiantSalamander.SPECIES);
+        choices(t, BiomeGenBase.savanna, EntityWildebeest.SPECIES, "black", "blue");
+        choices(t, biome(BiomeGenBase.forest, "Acacia Scrub", 1, 0.1F), EntityWildebeest.SPECIES, "black", "blue");
+        choices(t, BiomeGenBase.forest, EntityWildebeest.SPECIES);
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(timeout = 20, description = "swimmers use the water cap and wildebeest spawn in herds of two to four")
+    public static void waterAndHerdSpawnLists(TestContext t) {
+        EnumCreatureType water = EnumCreatureType.waterCreature;
+        t.check(listed(BiomeGenBase.frozenOcean, water, EntityManatee.class, 1, 1), "no sea cows in the frozen ocean");
+        t.check(listed(BiomeGenBase.forest, water, EntityGiantSalamander.class, 1, 1), "no forest stream salamanders");
+        t.check(
+            listed(BiomeGenBase.savanna, EnumCreatureType.creature, EntityWildebeest.class, 2, 4),
+            "no savanna herds");
+        t.check(
+            new EntityManatee(t.world()).isCreatureType(water, true)
+                && new EntityGiantSalamander(t.world()).isCreatureType(water, true),
+            "wrong spawn cap");
+        t.sequence()
+            .succeed();
+    }
+
+    private static boolean listed(BiomeGenBase biome, EnumCreatureType cap, Class<?> type, int min, int max) {
+        for (BiomeGenBase.SpawnListEntry entry : biome.getSpawnableList(cap))
+            if (entry.entityClass == type) return entry.minGroupCount == min && entry.maxGroupCount == max;
+        return false;
+    }
+
+    @GameTest(timeout = 20, description = "water depth and stream banks work at both sea levels")
+    public static void waterSpawns(TestContext t) {
+        EntityManatee manatee = new EntityManatee(t.world());
+        EntityGiantSalamander salamander = new EntityGiantSalamander(t.world());
+        for (int surface : new int[] { 63, 190 }) {
+            int y = surface - (int) t.y(0);
+            t.fill(-7, y - 10, -7, 7, y - 1, 7, Blocks.water);
+            manatee.setLocationAndAngles(t.x(0), surface - 3, t.z(0), 0, 0);
+            salamander.setLocationAndAngles(t.x(0), surface - 2, t.z(0), 0, 0);
+            t.check(manatee.getCanSpawnHere(), "manatee refused open water at " + surface);
+            t.check(!salamander.getCanSpawnHere(), "salamander without a bank");
+            t.fill(4, y - 5, -1, 4, y, 1, Blocks.stone);
+            t.check(salamander.getCanSpawnHere(), "salamander refused the bank at " + surface);
+            manatee.setPosition(t.x(0), surface - 1, t.z(0));
+            t.check(!manatee.getCanSpawnHere(), "manatee in one block of water");
+            manatee.setPosition(t.x(0), surface - 9, t.z(0));
+            salamander.setPosition(t.x(0), surface - 6, t.z(0));
+            t.check(!manatee.getCanSpawnHere() && !salamander.getCanSpawnHere(), "too deep");
+            t.fill(-7, y - 10, -7, 7, y, 7, Blocks.air);
+        }
+        t.sequence()
+            .succeed();
+    }
+
+    private static void pool(TestContext t, int radius, int depth) {
+        t.fill(-radius - 1, 0, -radius - 1, radius + 1, depth - 1, radius + 1, Blocks.stone);
+        t.fill(-radius, 0, -radius, radius, depth - 1, radius, Blocks.water);
+    }
+
+    @GameTest(timeout = 1300, description = "a manatee swims around a rock to graze a lily pad")
+    public static void manateeGrazes(TestContext t) {
+        gameRule(t, "mobGriefing", true);
+        pool(t, 5, 4);
+        t.fill(0, 0, -1, 0, 3, 1, Blocks.stone);
+        t.setBlock(2, 4, 0, Blocks.waterlily);
+        EntityManatee mob = spawn(t, EntityManatee::new, 0, -2, 0);
+        mob.setMobSize(0.95F);
+        int hunger = mob.getHunger();
+        t.sequence()
+            .waitUntil("it rounds the rock", () -> mob.posX > t.x(0.5), 850)
+            .waitUntil("it feeds", () -> mob.getHunger() > hunger && mob.isEating(), 400)
+            .then(
+                () -> t.check(
+                    t.world()
+                        .isAirBlock((int) Math.floor(t.x(2)), (int) t.y(4), (int) Math.floor(t.z(0))),
+                    "the pad remains"))
+            .succeed();
+    }
+
+    @GameTest(timeout = 700, description = "a sea cow feeds without breaking plants when mobGriefing is off")
+    public static void manateeLeavesPlants(TestContext t) {
+        gameRule(t, "mobGriefing", false);
+        pool(t, 4, 4);
+        t.setBlock(0, 4, 0, Blocks.waterlily);
+        EntityManatee mob = spawn(t, EntityManatee::new, 3, 0, 0);
+        mob.setMobSize(1.9F);
+        int hunger = mob.getHunger();
+        t.sequence()
+            .waitUntil("it grazes", () -> mob.getHunger() > hunger, 650)
+            .then(
+                () -> t.check(
+                    t.world()
+                        .getBlock((int) Math.floor(t.x(0)), (int) t.y(4), (int) Math.floor(t.z(0))) == Blocks.waterlily,
+                    "it ate the pad"))
+            .succeed();
+    }
+
+    @GameTest(timeout = 500, description = "a giant salamander hunts small prey in water and swallows it whole")
+    public static void giantSalamanderSwallows(TestContext t) {
+        pool(t, 6, 3);
+        EntityGiantSalamander salamander = spawn(t, EntityGiantSalamander::new, 0, -3, 0);
+        salamander.setMobSize(1.2F);
+        EntityChicken prey = t.spawn(EntityChicken::new, 3, 0);
+        t.sequence()
+            .waitUntil("it hunts", () -> salamander.getAttackTarget() == prey, 150)
+            .then(() -> t.fill(0, 0, -1, 0, 3, 1, Blocks.stone))
+            .waitUntil(
+                "it gets around the rock and swallows",
+                () -> prey.isDead && salamander.huntingCooldown > 11000,
+                300)
+            .then(
+                () -> t
+                    .check(salamander.getAnimation() == EntityGiantSalamander.ATTACK_SWALLOW, "no swallow animation"))
+            .succeed();
+    }
+
+    @GameTest(timeout = 600, description = "a salamander walks back into its stream from the bank")
+    public static void giantSalamanderReturns(TestContext t) {
+        t.fill(1, -2, -6, 8, -1, 6, Blocks.water);
+        EntityGiantSalamander salamander = spawn(t, EntityGiantSalamander::new, 2, -2, 0);
+        t.sequence()
+            .waitUntil("it enters the stream", salamander::isInWater, 550)
+            .succeed();
+    }
+
+    @GameTest(timeout = 500, description = "wildebeest count only their own herd and graze the savanna")
+    public static void wildebeestHerd(TestContext t) {
+        gameRule(t, "mobGriefing", true);
+        t.fill(-12, -1, -12, 12, -1, 12, Blocks.grass);
+        EntityWildebeest one = spawn(t, EntityWildebeest::new, 1, 0, 0);
+        spawn(t, EntityWildebeest::new, 1, 4, 0);
+        spawn(t, EntityWildebeest::new, 0, -4, 0);
+        int hunger = one.getHunger();
+        t.sequence()
+            .waitTicks(4)
+            .then(() -> t.check(EntityUntamed.ecoLevel(one) == 5, "wrong herd strength"))
+            .waitUntil("it grazes", () -> one.getHunger() > hunger, 450)
+            .succeed();
+    }
+
+    @GameTest(timeout = 250, description = "a wildebeest calf follows its own herd past another species")
+    public static void wildebeestCalfFollows(TestContext t) {
+        EntityWildebeest mother = spawn(t, EntityWildebeest::new, 1, 7, 0);
+        mother.forceSleep = 300;
+        spawn(t, EntityWildebeest::new, 0, -2, 0).forceSleep = 300;
+        EntityWildebeest calf = spawn(t, EntityWildebeest::new, 1, 0, 0);
+        calf.setGrowingAge(-24000);
+        t.sequence()
+            .waitUntil("the calf joins the blue wildebeest", () -> calf.getDistanceToEntity(mother) < 3, 220)
+            .succeed();
+    }
+
+    @GameTest(timeout = 200, description = "a hurt wildebeest bolts from its attacker")
+    public static void wildebeestPanics(TestContext t) {
+        EntityWildebeest mob = spawn(t, EntityWildebeest::new, 0, 0, 0);
+        TestPlayer player = t.player("Hunter", 0, -2)
+            .undying();
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> player.attack(mob))
+            .waitUntil("it runs away", () -> player.distanceTo(mob) > 9, 160)
+            .succeed();
+    }
+
+    @GameTest(timeout = 500, description = "a hungry lion hunts and hits a wildebeest even in a herd of four")
+    public static void lionHuntsWildebeest(TestContext t) {
+        EntityBigCat lion = spawn(t, EntityBigCat::new, 3, -4, 0);
+        lion.addHunger(-200);
+        for (int z : new int[] { -3, -1, 1, 3 }) spawn(t, EntityWildebeest::new, 0, 2, z);
+        EntityWildebeest[] prey = new EntityWildebeest[1];
+        t.sequence()
+            .waitUntil("the lion hunts", () -> lion.getAttackTarget() instanceof EntityWildebeest, 150)
+            .then(() -> prey[0] = (EntityWildebeest) lion.getAttackTarget())
+            .waitUntil("the lion hits", () -> prey[0].getHealth() < prey[0].getMaxHealth(), 300)
+            .succeed();
+    }
+
+    @GameTest(timeout = 350, description = "a hungry bear treats a wildebeest as prey too")
+    public static void bearHuntsWildebeest(TestContext t) {
+        t.lanes(1, 8);
+        EntityBear bear = spawn(t, EntityBear::new, CAVE_BEAR, -3, 0);
+        EntityWildebeest prey = spawn(t, EntityWildebeest::new, 1, 2, 0);
+        bear.addHunger(-200);
+        t.sequence()
+            .waitUntil("it targets the wildebeest", () -> bear.getAttackTarget() == prey, 150)
+            .waitUntil("it hits", () -> prey.getHealth() < prey.getMaxHealth(), 180)
+            .succeed();
+    }
+
+    @GameTest(timeout = 40, description = "a manatee keeps its species, skin, size and sleep through a reload")
+    public static void manateeReloads(TestContext t) {
+        reloads(t, EntityManatee::new);
+    }
+
+    @GameTest(timeout = CrowdCost.TIMEOUT, description = "a hundred manatees against a hundred zombies")
+    public static void manateeCrowdCost(TestContext t) {
+        pool(t, 19, 5);
+        CrowdCost.check(t, 100, 3, mixed(EntityManatee::new));
+    }
+
+    @GameTest(timeout = 40, description = "a giant salamander keeps its species, skin, size and sleep through a reload")
+    public static void giantSalamanderReloads(TestContext t) {
+        reloads(t, EntityGiantSalamander::new);
+    }
+
+    @GameTest(timeout = CrowdCost.TIMEOUT, description = "a hundred giant salamanders against a hundred zombies")
+    public static void giantSalamanderCrowdCost(TestContext t) {
+        pool(t, 19, 5);
+        CrowdCost.check(t, 100, 1.5, mixed(EntityGiantSalamander::new));
+    }
+
+    @GameTest(timeout = 40, description = "a wildebeest keeps its species, skin, size and sleep through a reload")
+    public static void wildebeestReloads(TestContext t) {
+        reloads(t, EntityWildebeest::new);
+    }
+
+    @GameTest(timeout = CrowdCost.TIMEOUT, description = "a hundred wildebeest against a hundred zombies")
+    public static void wildebeestCrowdCost(TestContext t) {
+        CrowdCost.check(t, 100, 1.5, mixed(EntityWildebeest::new));
     }
 
     @GameTest(timeout = CrowdCost.TIMEOUT, description = "a hundred bears cost at most three times what zombies do")

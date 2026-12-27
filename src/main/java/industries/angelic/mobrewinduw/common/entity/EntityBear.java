@@ -62,15 +62,16 @@ public class EntityBear extends EntityUntamed {
                 "etfuturum:sweet_berries,minecraft:apple",
                 Type.FOREST,
                 Type.CONIFEROUS)
-            // Jungle edges are forests too, but jungles are the sun bear's and the panda's.
-            .notIn(Type.JUNGLE),
+            .notIn(Type.SNOWY),
         // Never picked by biome: it is EntityBlindBear's, which spawns in caves.
         Species.of("blind", 1.1F, 0, 7, 45, Activity.CATHEMERAL, 1, 0, "minecraft:beef")
             .flag(SHORT_SNOUT),
         Species.of("brown", 1.1F, 3, 7, 40, Activity.DIURNAL, 1, 40, "minecraft:fish@1", Type.CONIFEROUS, Type.MOUNTAIN)
+            .notIn(Type.SNOWY)
             .flag(HUMP),
         Species
             .of("cave", 1.3F, 1, 9, 50, Activity.CREPUSCULAR, 1, 0, "minecraft:potato", Type.CONIFEROUS, Type.MOUNTAIN)
+            .notIn(Type.SNOWY)
             .flag(HUMP),
         // Untamed Wilds gives it rarity 0, so its bamboo jungles never get one; here it owns bamboo biomes (Biomes O'
         // Plenty's, Regions Unexplored's, ...) and is one bear in four in other jungles.
@@ -79,6 +80,7 @@ public class EntityBear extends EntityUntamed {
             .flag(SHORT_SNOUT | PANDA),
         Species.of("polar", 1.3F, 1, 8, 45, Activity.DIURNAL, 1, 0, "minecraft:fish@0", Type.SNOWY),
         Species.of("spectacled", 0.8F, 1, 5, 30, Activity.CREPUSCULAR, 1, 0, "minecraft:apple", Type.MOUNTAIN)
+            .notIn(Type.SNOWY)
             .flag(SHORT_SNOUT),
         Species.of("sun", 0.6F, 3, 4, 15, Activity.DIURNAL, 3, 0, "etfuturum:honeycomb,minecraft:sugar", Type.JUNGLE) };
 

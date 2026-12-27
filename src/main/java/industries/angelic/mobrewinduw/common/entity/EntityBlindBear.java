@@ -11,14 +11,12 @@ import net.minecraft.world.World;
 
 /**
  * The blind cave bear, which Untamed Wilds places in caves, as a mob of its own so spawners can treat it apart from
- * bears on the surface: it spawns on stone or earth below y 53, out of the sky and in the dark.
+ * bears on the surface: it spawns on stone or earth under deep cover and in the dark.
  */
 public final class EntityBlindBear extends EntityBear {
 
     /** Its species among the bears'. */
     public static final int VARIANT = 1;
-    /** It spawns below this height. */
-    public static final int UNDERGROUND = 53;
 
     public EntityBlindBear(World world) {
         super(world);
@@ -36,26 +34,36 @@ public final class EntityBlindBear extends EntityBear {
 
     @Override
     public boolean getCanSpawnHere() {
-        if (!spawnsHere()) return false;
+        return spawnsHere() && inCave() && hasRoom();
+    }
+
+    private boolean inCave() {
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(boundingBox.minY),
             z = MathHelper.floor_double(posZ);
-        if (y >= UNDERGROUND || worldObj.canBlockSeeTheSky(x, y, z)) return false;
         Material below = worldObj.getBlock(x, y - 1, z)
             .getMaterial();
-        return (below == Material.rock || below == Material.ground) && worldObj.getBlockLightValue(x, y, z) < 8
-            && hasRoom();
+        if (below != Material.rock && below != Material.ground) return false;
+        if (worldObj.canBlockSeeTheSky(x, y, z) || worldObj.getBlockLightValue(x, y, z) >= 8) return false;
+        // About ten blocks below the surface. Count nearby ground, not trees or a sky island far overhead.
+        int cover = 0;
+        for (int dy = 1; dy <= 24; dy++) {
+            Material roof = worldObj.getBlock(x, y + dy, z)
+                .getMaterial();
+            if (roof == Material.rock || roof == Material.ground
+                || roof == Material.grass
+                || roof == Material.sand
+                || roof == Material.clay) {
+                if (++cover == 8) return true;
+            }
+        }
+        return false;
     }
 
     @Override
     public IEntityLivingData onSpawnWithEgg(IEntityLivingData data) {
         data = super.onSpawnWithEgg(data);
-        // World generation puts animals on the surface, where it doesn't belong.
-        if (!spawningFromEgg && !worldObj.isRemote
-            && worldObj.canBlockSeeTheSky(
-                MathHelper.floor_double(posX),
-                MathHelper.floor_double(posY),
-                MathHelper.floor_double(posZ)))
-            setDead();
+        // World generation skips getCanSpawnHere.
+        if (!spawningFromEgg && !worldObj.isRemote && !inCave()) setDead();
         return data;
     }
 }

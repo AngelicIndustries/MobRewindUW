@@ -190,11 +190,17 @@ public final class UntamedGoals {
 
         public static <E extends EntityUntamed> AvoidStronger<E> of(String path, NavProfile nav, double walkSpeed,
             double sprintSpeed) {
-            return new AvoidStronger<>(path, nav, new Stronger(), walkSpeed, sprintSpeed);
+            return of(path, nav, 16, walkSpeed, sprintSpeed);
         }
 
-        private AvoidStronger(String path, NavProfile nav, Stronger stronger, double walkSpeed, double sprintSpeed) {
-            super(path, nav, EntityLivingBase.class, 16, walkSpeed, sprintSpeed, stronger);
+        public static <E extends EntityUntamed> AvoidStronger<E> of(String path, NavProfile nav, float range,
+            double walkSpeed, double sprintSpeed) {
+            return new AvoidStronger<>(path, nav, new Stronger(), range, walkSpeed, sprintSpeed);
+        }
+
+        private AvoidStronger(String path, NavProfile nav, Stronger stronger, float range, double walkSpeed,
+            double sprintSpeed) {
+            super(path, nav, EntityLivingBase.class, range, walkSpeed, sprintSpeed, stronger);
             this.stronger = stronger;
         }
 

@@ -97,6 +97,13 @@
       "untamedwilds:hippo_idle_2"
     ]
   },
+  "wildebeest.ambient": {
+    "category": "neutral",
+    "sounds": [
+      "untamedwilds:wildebeest/ambient1",
+      "untamedwilds:wildebeest/ambient2"
+    ]
+  },
   "bite": {
     "category": "hostile",
     "sounds": [

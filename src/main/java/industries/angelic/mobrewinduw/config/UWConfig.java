@@ -15,11 +15,16 @@ public final class UWConfig {
     @Config.RequiresMcRestart
     public static int bearSpawnWeight = 6;
 
-    @Config.Comment("Set to zero to disable natural blind bear spawns: in caves below y 53, where bears live.")
+    @Config.Comment("Set to zero to disable natural blind bear spawns: in dark caves, where bears live.")
     @Config.DefaultInt(4)
     @Config.RangeInt(min = 0, max = 1000)
     @Config.RequiresMcRestart
     public static int blindBearSpawnWeight = 4;
+
+    @Config.Comment("Biome name=species,... (e.g. Misty Hills=jaguar,leopard,sun). Replaces choices per kind, keeping rarity weights. Blind bears are separate.")
+    @Config.DefaultStringList({})
+    @Config.RequiresMcRestart
+    public static String[] speciesOverrides = {};
 
     @Config.Comment("Dimensions where they spawn naturally; spawn eggs work anywhere.")
     @Config.DefaultIntList({ 0 })
@@ -43,6 +48,24 @@ public final class UWConfig {
     @Config.RequiresMcRestart
     public static int hippoSpawnWeight = 6;
 
+    @Config.Comment("Set to zero to disable natural manatee spawns.")
+    @Config.DefaultInt(5)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int manateeSpawnWeight = 5;
+
+    @Config.Comment("Set to zero to disable natural giant salamander spawns.")
+    @Config.DefaultInt(4)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int giantSalamanderSpawnWeight = 4;
+
+    @Config.Comment("Set to zero to disable natural wildebeest spawns.")
+    @Config.DefaultInt(8)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int wildebeestSpawnWeight = 8;
+
     @Config.Comment("Mobs sleep when their species rests (by day, by night or at dusk) instead of staying awake.")
     @Config.DefaultBoolean(true)
     public static boolean sleepBehaviour = true;
@@ -63,7 +86,7 @@ public final class UWConfig {
     @Config.DefaultBoolean(true)
     public static boolean bearsRaidContainers = true;
 
-    @Config.Comment("Grazers turn grass to dirt and eat tall grass when mobGriefing is on.")
+    @Config.Comment("Grazers turn grass to dirt and eat tall grass and water plants when mobGriefing is on.")
     @Config.DefaultBoolean(true)
     public static boolean grazerGriefing = true;
 

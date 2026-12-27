@@ -28,10 +28,12 @@ public final class Species {
     public final int group;
     final int commonSkins, rareSkins;
     final Set<BiomeDictionary.Type> biomes;
-    /** Biome types it shuns even where one of its own applies, such as jungle edges, which are forests too. */
+    /** Types it shuns even where one of its own applies, such as snowy mountains for pumas. */
     final Set<BiomeDictionary.Type> shunned = EnumSet.noneOf(BiomeDictionary.Type.class);
     /** Words in the names of biomes it owns, lower case, such as Untamed Wilds' panda and bamboo jungles. */
     String[] biomeNames = new String[0];
+    Set<Habitat.Water> waters;
+
     private final String[] foods;
     private Item food;
     private int foodMeta;
@@ -69,6 +71,11 @@ public final class Species {
             biomes.length == 0 ? EnumSet.noneOf(BiomeDictionary.Type.class) : EnumSet.of(biomes[0], biomes));
     }
 
+    Species inWater(Habitat.Water first, Habitat.Water... others) {
+        waters = EnumSet.of(first, others);
+        return this;
+    }
+
     /** Biomes whose names hold one of these words are its own: there it is picked before the others. */
     Species inBiomesNamed(String... words) {
         biomeNames = words;
@@ -83,10 +90,13 @@ public final class Species {
 
     /** Whether it lives in the biome: one it owns by name, or one of its types and none it shuns. */
     public boolean livesIn(BiomeGenBase biome) {
-        if (biome == null) return false;
-        if (ownsBiome(biome)) return true;
-        for (BiomeDictionary.Type type : shunned) if (BiomeDictionary.isBiomeOfType(biome, type)) return false;
-        for (BiomeDictionary.Type type : biomes) if (BiomeDictionary.isBiomeOfType(biome, type)) return true;
+        if (waters != null) return biome != null && waters.contains(Habitat.water(biome));
+        return ownsBiome(biome) || matches(Habitat.types(biome));
+    }
+
+    boolean matches(Set<BiomeDictionary.Type> types) {
+        for (BiomeDictionary.Type type : shunned) if (types.contains(type)) return false;
+        for (BiomeDictionary.Type type : biomes) if (types.contains(type)) return true;
         return false;
     }
 

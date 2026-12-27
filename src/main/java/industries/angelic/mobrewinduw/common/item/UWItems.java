@@ -8,7 +8,10 @@ import industries.angelic.mobrewinduw.common.entity.EntityBear;
 import industries.angelic.mobrewinduw.common.entity.EntityBigCat;
 import industries.angelic.mobrewinduw.common.entity.EntityBlindBear;
 import industries.angelic.mobrewinduw.common.entity.EntityCamel;
+import industries.angelic.mobrewinduw.common.entity.EntityGiantSalamander;
 import industries.angelic.mobrewinduw.common.entity.EntityHippo;
+import industries.angelic.mobrewinduw.common.entity.EntityManatee;
+import industries.angelic.mobrewinduw.common.entity.EntityWildebeest;
 
 public final class UWItems {
 
@@ -37,10 +40,32 @@ public final class UWItems {
         EntityHippo::new,
         EntityHippo.SPECIES);
 
+    public static final Item MANATEE_SPAWN_EGG = new SpeciesEgg(
+        "manatee",
+        0x4A4040,
+        0x787676,
+        EntityManatee::new,
+        EntityManatee.SPECIES);
+
+    public static final Item GIANT_SALAMANDER_SPAWN_EGG = new SpeciesEgg(
+        "giant_salamander",
+        0x3A2C23,
+        0x6B5142,
+        EntityGiantSalamander::new,
+        EntityGiantSalamander.SPECIES);
+
+    public static final Item WILDEBEEST_SPAWN_EGG = new SpeciesEgg(
+        "wildebeest",
+        0x79745F,
+        0x3A372D,
+        EntityWildebeest::new,
+        EntityWildebeest.SPECIES);
+
     private UWItems() {}
 
     public static void register() {
-        for (Item egg : new Item[] { BEAR_SPAWN_EGG, BIG_CAT_SPAWN_EGG, CAMEL_SPAWN_EGG, HIPPO_SPAWN_EGG }) {
+        for (Item egg : new Item[] { BEAR_SPAWN_EGG, BIG_CAT_SPAWN_EGG, CAMEL_SPAWN_EGG, HIPPO_SPAWN_EGG,
+            MANATEE_SPAWN_EGG, GIANT_SALAMANDER_SPAWN_EGG, WILDEBEEST_SPAWN_EGG }) {
             GameRegistry.registerItem(
                 egg,
                 egg.getUnlocalizedName()

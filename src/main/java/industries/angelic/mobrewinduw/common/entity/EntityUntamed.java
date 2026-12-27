@@ -308,34 +308,9 @@ public abstract class EntityUntamed extends EntityAnimal implements IAnimatedEnt
 
     /** A species that lives in this biome, weighted by rarity; any but the never-spawning ones elsewhere. */
     protected int pickSpecies() {
-        Species[] all = allSpecies();
         BiomeGenBase biome = worldObj
             .getBiomeGenForCoords(MathHelper.floor_double(posX), MathHelper.floor_double(posZ));
-        // A species that owns the biome by name, as the panda its bamboo, comes before the rest.
-        int owned = 0;
-        for (Species species : all) if (species.ownsBiome(biome)) owned += species.rarity;
-        if (owned > 0) {
-            int roll = rand.nextInt(owned);
-            for (int i = 0; i < all.length; i++) {
-                if (!all[i].ownsBiome(biome)) continue;
-                roll -= all[i].rarity;
-                if (roll < 0) return i;
-            }
-        }
-        int total = 0;
-        for (Species species : all) if (species.livesIn(biome)) total += species.rarity;
-        if (total == 0) {
-            for (Species species : all) total += species.rarity;
-            if (total == 0) return rand.nextInt(all.length);
-            biome = null;
-        }
-        int roll = rand.nextInt(total);
-        for (int i = 0; i < all.length; i++) {
-            if (biome != null && !all[i].livesIn(biome)) continue;
-            roll -= all[i].rarity;
-            if (roll < 0) return i;
-        }
-        return 0;
+        return SpeciesPicker.pick(allSpecies(), biome, rand);
     }
 
     // Sleep and activity
