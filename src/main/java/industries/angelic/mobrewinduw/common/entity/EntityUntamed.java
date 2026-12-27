@@ -472,10 +472,9 @@ public abstract class EntityUntamed extends EntityAnimal implements IAnimatedEnt
         return motionX * motionX + motionZ * motionZ < 1.0E-4;
     }
 
-    /** How far it moved across the ground in its last tick: for models, which draw after the tick. */
+    /** As in ComplexMob, use horizontal velocity. Tracker corrections can turn a walk into a run for a tick. */
     public double getCurrentSpeed() {
-        double dx = posX - prevPosX, dz = posZ - prevPosZ;
-        return Math.sqrt(dx * dx + dz * dz);
+        return Math.sqrt(motionX * motionX + motionZ * motionZ);
     }
 
     /** Its eyes are open: not asleep, not dying, not hurt and not blinking. */
