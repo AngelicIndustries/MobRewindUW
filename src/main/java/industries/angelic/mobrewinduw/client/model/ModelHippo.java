@@ -292,91 +292,23 @@ public class ModelHippo extends AdvancedEntityModel<EntityHippo> {
             this.progressRotation(head_jaw_1, hippo.angryProgress, 0.36425021489121656F, 0.0F, 0.0F, 40);
         }
 
-        if (hippo.sitProgress != 0) {
-            if (hippo.isSitting()) {
-                this.progressPosition(body_main, hippo.sitProgress, 0.0F, 18.5F, 0.0F, 40);
-                this.progressRotation(body_main, hippo.sitProgress, 0.0F, 0.091106186954104F, 0.0F, 40);
-                this.progressPosition(head_neck, hippo.sitProgress, 0, 0, -10.0F, 40);
-                this.progressRotation(head_neck, hippo.sitProgress, 0.18203784098300857F, 0.0F, 0.0F, 40);
-                this.progressPosition(head_face, hippo.sitProgress, 0.0F, -1.0F, -5.0F, 40);
-                this.progressRotation(
-                    head_face,
-                    hippo.sitProgress,
-                    00.0F,
-                    -0.27314402793711257F,
-                    0.045553093477052F,
-                    40);
-                this.progressRotation(
-                    arm_right,
-                    hippo.sitProgress,
-                    -1.5025539530419183F,
-                    0.27314402793711257F,
-                    0.0F,
-                    40);
-                this.progressRotation(
-                    arm_left,
-                    hippo.sitProgress,
-                    -1.5025539530419183F,
-                    -0.27314402793711257F,
-                    0.0F,
-                    40);
-                this.progressRotation(
-                    leg_right,
-                    hippo.sitProgress,
-                    -1.5481070465189704F,
-                    2.5497515042385164F,
-                    0.0F,
-                    40);
-                this.progressRotation(
-                    leg_left,
-                    hippo.sitProgress,
-                    -1.5481070465189704F,
-                    -2.5497515042385164F,
-                    0.0F,
-                    40);
-            }
-            if (hippo.isSleeping()) {
-                this.progressPosition(body_main, hippo.sitProgress, 0.0F, 18.5F, 0.0F, 40);
-                this.progressRotation(body_main, hippo.sitProgress, 0.0F, 0.091106186954104F, 0.0F, 40);
-                this.progressPosition(head_neck, hippo.sitProgress, 0, 0, -10.0F, 40);
-                this.progressRotation(head_neck, hippo.sitProgress, 0.18203784098300857F, 0.0F, 0.0F, 40);
-                this.progressPosition(head_face, hippo.sitProgress, 0.0F, -1.0F, -5.0F, 40);
-                this.progressRotation(
-                    head_face,
-                    hippo.sitProgress,
-                    0.0F,
-                    -0.27314402793711257F,
-                    0.045553093477052F,
-                    40);
-                this.progressRotation(
-                    arm_right,
-                    hippo.sitProgress,
-                    -1.5025539530419183F,
-                    0.27314402793711257F,
-                    0.0F,
-                    40);
-                this.progressRotation(
-                    arm_left,
-                    hippo.sitProgress,
-                    -1.5025539530419183F,
-                    -0.27314402793711257F,
-                    0.0F,
-                    40);
-                this.progressRotation(
-                    leg_right,
-                    hippo.sitProgress,
-                    -1.5481070465189704F,
-                    2.5497515042385164F,
-                    0.0F,
-                    40);
-                this.progressRotation(
-                    leg_left,
-                    hippo.sitProgress,
-                    -1.5481070465189704F,
-                    -2.5497515042385164F,
-                    0.0F,
-                    40);
-            }
+        // Sitting and sleeping share the body, neck and left leg; sleep also folds the face, arms and right leg.
+        // Upstream drew sleep only while it also sat, with the sitting progress, so a hippo asleep stood upright.
+        int rest = Math.max(hippo.sitProgress, hippo.sleepProgress);
+        if (rest != 0) {
+            this.progressPosition(body_main, rest, 0.0F, 18.5F, 0.0F, 40);
+            this.progressRotation(body_main, rest, 0.0F, 0.091106186954104F, 0.0F, 40);
+            this.progressPosition(head_neck, rest, 0, 0, -10.0F, 40);
+            this.progressRotation(head_neck, rest, 0.18203784098300857F, 0.0F, 0.0F, 40);
+            this.progressRotation(leg_left, rest, -1.5481070465189704F, -2.5497515042385164F, 0.0F, 40);
+        }
+        int sleep = hippo.sleepProgress;
+        if (sleep != 0) {
+            this.progressPosition(head_face, sleep, 0.0F, -1.0F, -5.0F, 40);
+            this.progressRotation(head_face, sleep, 0.0F, -0.27314402793711257F, 0.045553093477052F, 40);
+            this.progressRotation(arm_right, sleep, -1.5025539530419183F, 0.27314402793711257F, 0.0F, 40);
+            this.progressRotation(arm_left, sleep, -1.5025539530419183F, -0.27314402793711257F, 0.0F, 40);
+            this.progressRotation(leg_right, sleep, -1.5481070465189704F, 2.5497515042385164F, 0.0F, 40);
         }
 
         // Controls the walking animation

@@ -140,8 +140,9 @@ public class ModelHippoCalf extends AdvancedEntityModel<EntityHippo> {
             this.eye_left.setRotationPoint(1F, -2.0F, -2.0F);
         }
         if (hippo.canMove()) {
-            this.arm_right.rotateAngleX = MathHelper.cos(limbSwing * 0.5F) * 1.4F * limbSwingAmount;
-            this.arm_left.rotateAngleX = MathHelper.cos(limbSwing * 0.5F + (float) Math.PI) * 1.4F * limbSwingAmount;
+            // Each front leg with the hind leg across from it; upstream paired them on the same side.
+            this.arm_right.rotateAngleX = MathHelper.cos(limbSwing * 0.5F + (float) Math.PI) * 1.4F * limbSwingAmount;
+            this.arm_left.rotateAngleX = MathHelper.cos(limbSwing * 0.5F) * 1.4F * limbSwingAmount;
             this.leg_left.rotateAngleX = MathHelper.cos(limbSwing * 0.5F + (float) Math.PI) * 1.4F * limbSwingAmount;
             this.leg_right.rotateAngleX = MathHelper.cos(limbSwing * 0.5F) * 1.4F * limbSwingAmount;
         }
