@@ -15,7 +15,7 @@ A backport of Untamed Wilds' bears, big cats, camels and hippos to Minecraft 1.7
 [![maven](images/badges/maven.png)](https://maven.angelic.industries/#/releases/industries/angelic/mobrewinduw/MobRewindUW)
 -->
 
-![Lions and hippos by a savanna river](images/screenshots/savanna.png)
+![A lion and lioness by a savanna river](images/screenshots/savanna.png)
 
 ## Features
 
