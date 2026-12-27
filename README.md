@@ -6,14 +6,16 @@ A backport of Untamed Wilds' bears, big cats, camels and hippos to Minecraft 1.7
 
 [![hub](images/badges/github.png)](https://github.com/AngelicIndustries/MobRewindUW/releases)
 ![forge](images/badges/forge.png)
+[![67](images/badges/67.png)](https://67minecraft.com/mod/mob-rewind-uw)
 [![cord](images/badges/cord.png)](https://discord.gg/xAWCqGrguG)
 
 <!-- Not published yet
-[![67](images/badges/67.png)](https://67minecraft.com/mod/mob-rewind-untamed-wilds)
 [![curse](images/badges/curse.png)](https://www.curseforge.com/minecraft/mc-mods/mob-rewind-untamed-wilds)
 [![modrinth](images/badges/modrinth.png)](https://modrinth.com/mod/mob-rewind-untamed-wilds)
 [![maven](images/badges/maven.png)](https://maven.angelic.industries/#/releases/industries/angelic/mobrewinduw/MobRewindUW)
 -->
+
+![Lions and hippos by a savanna river](images/screenshots/savanna.png)
 
 ## Features
 
