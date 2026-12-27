@@ -413,7 +413,9 @@ public final class UntamedWildsGameTests {
             .succeed();
     }
 
-    @GameTest(timeout = 20, description = "wild animals refuse leads, and pick-block gives their own species' egg")
+    @GameTest(
+        timeout = 20,
+        description = "wild animals refuse leads, pick-block gives their own species' egg, and they go by their species' name")
     public static void smallRules(TestContext t) {
         EntityBigCat tiger = spawn(t, EntityBigCat::new, TIGER, 0, 0);
         t.check(!tiger.allowLeashing(), "it takes a lead");
@@ -421,6 +423,19 @@ public final class UntamedWildsGameTests {
         t.check(
             picked.getItem() == UWItems.BIG_CAT_SPAWN_EGG && picked.getItemDamage() == TIGER,
             "pick-block gave " + picked);
+        t.check("Tiger".equals(tiger.getCommandSenderName()), "a tiger is called " + tiger.getCommandSenderName());
+        EntityBear panda = spawn(t, EntityBear::new, PANDA, 3, 0);
+        t.check(
+            "Giant Panda".equals(panda.getCommandSenderName()),
+            "a panda is called " + panda.getCommandSenderName());
+        EntityBlindBear blind = spawn(t, EntityBlindBear::new, BLIND, -3, 0);
+        t.check(
+            "Blind Cave Bear".equals(blind.getCommandSenderName()),
+            "a blind bear is called " + blind.getCommandSenderName());
+        EntityHippo hippo = spawn(t, EntityHippo::new, 0, 0, 3);
+        t.check("Hippo".equals(hippo.getCommandSenderName()), "a hippo is called " + hippo.getCommandSenderName());
+        panda.setCustomNameTag("Bao");
+        t.check("Bao".equals(panda.getCommandSenderName()), "a name tag gave " + panda.getCommandSenderName());
         t.sequence()
             .succeed();
     }

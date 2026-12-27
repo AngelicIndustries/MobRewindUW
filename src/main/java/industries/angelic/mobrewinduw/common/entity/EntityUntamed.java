@@ -9,6 +9,7 @@ import java.util.Map;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityAgeable;
+import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -21,6 +22,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 
@@ -127,6 +129,18 @@ public abstract class EntityUntamed extends EntityAnimal implements IAnimatedEnt
     public Species getSpecies() {
         Species[] all = allSpecies();
         return all[MathHelper.clamp_int(getVariant(), 0, all.length - 1)];
+    }
+
+    /** Its species' name, as entity.mobrewinduw.KIND.SPECIES.name, unless it has a name tag or a single species. */
+    @Override
+    public String getCommandSenderName() {
+        if (hasCustomNameTag()) return getCustomNameTag();
+        String kind = EntityList.getEntityString(this);
+        if (kind != null) {
+            String key = "entity." + kind + "." + getSpecies().name + ".name";
+            if (StatCollector.canTranslate(key)) return StatCollector.translateToLocal(key);
+        }
+        return super.getCommandSenderName();
     }
 
     public int getSkin() {
