@@ -17,7 +17,9 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
     dependencies = "required-after:angellib;required-after:behavioral;required-after:salamander;"
         + "required-after:depensurer@[0.0.1,);required-after:gtnhlib@[0.11.30,)",
     customProperties = { @Mod.CustomProperty(k = "license", v = "GPL-3.0-only"),
-        @Mod.CustomProperty(k = "issueTrackerUrl", v = "https://github.com/AngelicIndustries/MobRewindUW/issues") })
+        @Mod.CustomProperty(k = "issueTrackerUrl", v = "https://github.com/AngelicIndustries/MobRewindUW/issues"),
+        @Mod.CustomProperty(k = "iconFile", v = "assets/mobrewinduw/logo.png"),
+        @Mod.CustomProperty(k = "backgroundFile", v = "assets/mobrewinduw/background.png") })
 public class MobRewindUW {
 
     public static final String MODID = "mobrewinduw";
