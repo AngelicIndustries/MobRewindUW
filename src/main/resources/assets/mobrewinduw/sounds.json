@@ -1,0 +1,106 @@
+{
+  "bear.ambient": {
+    "category": "neutral",
+    "sounds": [
+      "untamedwilds:bear/idle_1",
+      "untamedwilds:bear/idle_2",
+      "untamedwilds:bear/idle_3",
+      "untamedwilds:bear/idle_4"
+    ]
+  },
+  "bear.warning": {
+    "category": "neutral",
+    "sounds": [
+      "untamedwilds:bear/roar_1",
+      "untamedwilds:bear/roar_2",
+      "untamedwilds:bear/roar_3"
+    ]
+  },
+  "bear.hurt": {
+    "category": "neutral",
+    "sounds": [
+      "untamedwilds:bear/hurt_1",
+      "untamedwilds:bear/hurt_2",
+      "untamedwilds:bear/hurt_3",
+      "untamedwilds:bear/hurt_4"
+    ]
+  },
+  "bear.death": {
+    "category": "neutral",
+    "sounds": [
+      "untamedwilds:bear/death_1",
+      "untamedwilds:bear/death_2"
+    ]
+  },
+  "bear.baby.ambient": {
+    "category": "neutral",
+    "sounds": [
+      "untamedwilds:bear/idle_cub"
+    ]
+  },
+  "bear.baby.cry": {
+    "category": "neutral",
+    "sounds": [
+      "untamedwilds:bear/cry_cub"
+    ]
+  },
+  "big_cat.ambient": {
+    "category": "neutral",
+    "sounds": [
+      "untamedwilds:big_cat/idle_1",
+      "untamedwilds:big_cat/idle_2"
+    ]
+  },
+  "big_cat.hurt": {
+    "category": "neutral",
+    "sounds": [
+      "untamedwilds:big_cat/hurt_1"
+    ]
+  },
+  "big_cat.death": {
+    "category": "neutral",
+    "sounds": [
+      "untamedwilds:big_cat/death_1"
+    ]
+  },
+  "camel.ambient": {
+    "category": "neutral",
+    "sounds": [
+      "untamedwilds:camel/idle_1",
+      "untamedwilds:camel/idle_2",
+      "untamedwilds:camel/idle_3"
+    ]
+  },
+  "camel.hurt": {
+    "category": "neutral",
+    "sounds": [
+      "untamedwilds:camel/hurt_1",
+      "untamedwilds:camel/hurt_2"
+    ]
+  },
+  "camel.death": {
+    "category": "neutral",
+    "sounds": [
+      "untamedwilds:camel/death_1"
+    ]
+  },
+  "camel.spit": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:random/bow"
+    ]
+  },
+  "hippo.ambient": {
+    "category": "neutral",
+    "sounds": [
+      "untamedwilds:hippo_idle_1",
+      "untamedwilds:hippo_idle_2"
+    ]
+  },
+  "bite": {
+    "category": "hostile",
+    "sounds": [
+      "untamedwilds:generic_bite"
+    ]
+  }
+}
