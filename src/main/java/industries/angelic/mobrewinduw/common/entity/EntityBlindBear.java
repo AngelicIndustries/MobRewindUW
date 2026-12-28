@@ -9,6 +9,8 @@ import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
+import industries.angelic.mobrewinduw.SpawnRules;
+
 /**
  * The blind cave bear, which Untamed Wilds places in caves, as a mob of its own so spawners can treat it apart from
  * bears on the surface: it spawns on stone or earth under deep cover and in the dark.
@@ -34,6 +36,7 @@ public final class EntityBlindBear extends EntityBear {
 
     @Override
     public boolean getCanSpawnHere() {
+        if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         return spawnsHere() && inCave() && hasRoom();
     }
 

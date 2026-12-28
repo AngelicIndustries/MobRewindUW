@@ -10,6 +10,7 @@ import net.minecraftforge.common.BiomeDictionary;
 import cpw.mods.fml.common.registry.EntityRegistry;
 import industries.angelic.behavioral.host.Replacements;
 import industries.angelic.mobrewinduw.MobRewindUW;
+import industries.angelic.mobrewinduw.SpawnRules;
 import industries.angelic.mobrewinduw.config.UWConfig;
 
 public final class UWEntities {
@@ -39,6 +40,7 @@ public final class UWEntities {
     }
 
     public static void registerSpawns() {
+        SpawnRules.load();
         SpeciesPicker.loadOverrides();
         addSpawn(EntityBear.class, EntityBear.SPECIES, UWConfig.bearSpawnWeight);
         // Under the biomes bears live in; its own rule keeps it to caves.
@@ -68,7 +70,7 @@ public final class UWEntities {
             if (!SpeciesPicker.matching(species, biome)
                 .isEmpty()) biomes.add(biome);
         }
-        if (!biomes.isEmpty()) EntityRegistry.addSpawn(
+        if (!biomes.isEmpty()) SpawnRules.addSpawn(
             type,
             weight,
             type == EntityWildebeest.class ? 2 : 1,

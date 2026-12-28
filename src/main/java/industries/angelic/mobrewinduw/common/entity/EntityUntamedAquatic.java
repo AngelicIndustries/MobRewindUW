@@ -7,6 +7,7 @@ import net.minecraft.world.World;
 
 import industries.angelic.behavioral.entity.DolphinMotor;
 import industries.angelic.behavioral.entity.MobLocomotion;
+import industries.angelic.mobrewinduw.SpawnRules;
 
 /** Water spawns keep the shared animal breeding and species code. */
 abstract class EntityUntamedAquatic extends EntityUntamed {
@@ -22,6 +23,7 @@ abstract class EntityUntamedAquatic extends EntityUntamed {
 
     @Override
     public boolean getCanSpawnHere() {
+        if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         if (!spawnsHere()) return false;
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(boundingBox.minY),
             z = MathHelper.floor_double(posZ);
