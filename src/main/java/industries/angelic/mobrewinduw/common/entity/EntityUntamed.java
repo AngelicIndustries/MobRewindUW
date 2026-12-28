@@ -30,6 +30,7 @@ import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 
+import industries.angelic.mobrewinduw.SpawnRules;
 import industries.angelic.mobrewinduw.config.UWConfig;
 
 /**
@@ -277,6 +278,7 @@ public abstract class EntityUntamed extends EntityAnimal implements IAnimatedEnt
      */
     @Override
     public boolean getCanSpawnHere() {
+        if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         if (!spawnsHere()) return false;
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(boundingBox.minY),
             z = MathHelper.floor_double(posZ);
