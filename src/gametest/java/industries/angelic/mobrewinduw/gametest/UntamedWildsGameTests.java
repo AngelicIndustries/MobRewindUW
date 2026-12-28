@@ -114,6 +114,18 @@ public final class UntamedWildsGameTests {
             .succeed();
     }
 
+    @GameTest(timeout = 500, description = "a manatee on dry land breathes air and takes no harm")
+    public static void manateeOnLand(TestContext t) {
+        EntityManatee manatee = t.spawn(EntityManatee::new, 0, 0);
+        t.sequence()
+            .waitTicks(400)
+            .then(
+                () -> t.check(
+                    manatee.isEntityAlive() && manatee.getHealth() >= manatee.getMaxHealth(),
+                    "it lost health on land: " + manatee.getHealth()))
+            .succeed();
+    }
+
     @GameTest(timeout = 20, description = "each spawn egg spawns the species it is named for, wherever it is used")
     public static void speciesEggs(TestContext t) {
         // Big cats in the arena's plains, where none of them lives, and bears below y 53 out of the sky, where a

@@ -11,7 +11,6 @@ import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
-import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
@@ -82,7 +81,6 @@ public final class EntityManatee extends EntityUntamedAquatic {
 
     private final float[] yawHistory;
     private int current;
-    private int dryTicks;
     private int nextWaterCheck;
 
     public EntityManatee(World world) {
@@ -122,10 +120,6 @@ public final class EntityManatee extends EntityUntamedAquatic {
             if (ticksExisted == 1) java.util.Arrays.fill(yawHistory, rotationYaw);
             current = (current + 1) & 31;
             yawHistory[current] = rotationYaw;
-        } else if (isWet()) dryTicks = 0;
-        else if (++dryTicks >= 320) {
-            dryTicks = 300;
-            attackEntityFrom(DamageSource.drown, 2);
         }
     }
 
