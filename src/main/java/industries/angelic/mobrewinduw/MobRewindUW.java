@@ -14,7 +14,7 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
     version = Tags.VERSION,
     name = MobRewindUW.MODNAME,
     acceptedMinecraftVersions = "[1.7.10]",
-    dependencies = "required-after:angellib;required-after:behavioral;required-after:salamander;"
+    dependencies = "required-after:behavioral;required-after:salamander;"
         + "required-after:depensurer@[0.0.1,);required-after:gtnhlib@[0.11.30,)",
     customProperties = { @Mod.CustomProperty(k = "license", v = "GPL-3.0-only"),
         @Mod.CustomProperty(k = "issueTrackerUrl", v = "https://github.com/AngelicIndustries/MobRewindUW/issues"),
