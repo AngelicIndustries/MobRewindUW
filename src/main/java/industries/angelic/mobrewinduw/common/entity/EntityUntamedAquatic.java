@@ -10,7 +10,7 @@ import industries.angelic.behavioral.entity.MobLocomotion;
 import industries.angelic.mobrewinduw.SpawnRules;
 
 /** Water spawns keep the shared animal breeding and species code. */
-abstract class EntityUntamedAquatic extends EntityUntamed {
+public abstract class EntityUntamedAquatic extends EntityUntamed {
 
     EntityUntamedAquatic(World world, float width, float height) {
         super(world, width, height);
@@ -27,10 +27,8 @@ abstract class EntityUntamedAquatic extends EntityUntamed {
         if (!spawnsHere()) return false;
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(boundingBox.minY),
             z = MathHelper.floor_double(posZ);
-        int surface = y;
-        while (surface - y < 9 && worldObj.getBlock(x, surface, z)
-            .getMaterial() == Material.water) surface++;
-        int depth = surface - y;
+        int depth = depth(worldObj, x, y, z);
+        int surface = y + depth;
         if (depth == 0 || depth > 8 || !suitableWater(x, surface, z, depth)) return false;
         // Ice can cover a stream. Check light above the lid.
         if (worldObj.getBlock(x, surface, z)
@@ -38,6 +36,13 @@ abstract class EntityUntamedAquatic extends EntityUntamed {
         return worldObj.getFullBlockLightValue(x, surface, z) > 8 && worldObj.checkNoEntityCollision(boundingBox)
             && worldObj.getCollidingBoundingBoxes(this, boundingBox)
                 .isEmpty();
+    }
+
+    public static int depth(World world, int x, int y, int z) {
+        int depth = 0;
+        while (depth < 9 && world.getBlock(x, y + depth, z)
+            .getMaterial() == Material.water) depth++;
+        return depth;
     }
 
     protected abstract boolean suitableWater(int x, int surface, int z, int depth);
