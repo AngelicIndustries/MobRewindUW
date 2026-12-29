@@ -148,7 +148,7 @@ public class EntityBear extends EntityUntamed {
                         p -> ModernGoals.onlyWhen(bear -> !bear.isSleeping(), new LookGoals.RandomLookAround<>(p, NAV)))
                     .build(),
                 ModernGoals.controls()))
-        .walk(WalkProfile.NATURAL)
+        .walk(WalkProfile.NATURAL.withHead(10F, 8F, 75F))
         .build();
 
     private int nextRoar;

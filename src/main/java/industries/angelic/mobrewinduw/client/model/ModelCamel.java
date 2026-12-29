@@ -4,8 +4,6 @@
  */
 package industries.angelic.mobrewinduw.client.model;
 
-import net.minecraft.util.MathHelper;
-
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.client.model.AdvancedEntityModel;
 import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
@@ -326,10 +324,7 @@ public class ModelCamel extends AdvancedEntityModel<EntityCamel> {
         }
 
         // Pitch/Yaw handler
-        if (camel.isInWater() && !camel.onGround) {
-            float pitch = MathHelper.clamp_float(camel.rotationPitch, -20F, 20.0F) - 10;
-            this.setRotateAngle(body_main, (float) (pitch * Math.PI / 180F), 0, 0);
-        }
+        SwimPose.tilt(body_main, headPitch, camel.swimAmount(ageInTicks));
 
         // Movement Animation
         if (camel.canMove()) {

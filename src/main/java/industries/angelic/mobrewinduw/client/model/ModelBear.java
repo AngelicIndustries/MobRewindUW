@@ -4,8 +4,6 @@
  */
 package industries.angelic.mobrewinduw.client.model;
 
-import net.minecraft.util.MathHelper;
-
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.client.model.AdvancedEntityModel;
 import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
@@ -479,18 +477,26 @@ public class ModelBear extends AdvancedEntityModel<EntityBear> {
             this.faceTarget(netHeadYaw, headPitch, 2, head_face);
         }
 
-        // Pitch/Yaw handler
-        if (bear.isInWater() && !bear.onGround) {
-            limbSwing = ageInTicks / 3;
-            limbSwingAmount = 0.5f;
-            this.setRotateAngle(head_face, -0.22759093446006054F, 0.0F, 0.0F);
-            float pitch = MathHelper.clamp_float(bear.rotationPitch - 10, -25F, 25.0F);
-            this.setRotateAngle(body_main, (float) (pitch * Math.PI / 180F), 0, 0);
+        float swim = bear.swimAmount(ageInTicks);
+        if (swim > 0) {
+            SwimPose.tilt(body_main, headPitch, swim);
+            head_face.rotateAngleX += (-0.22759093446006054F - head_face.defaultRotationX) * swim;
         }
 
         // Movement Animation
         if (bear.canMove()) {
-            if (bear.getCurrentSpeed() > 0.08f || bear.isAngry()) { // Running Animation
+            // Blend the two strides by weight. Their clocks can be thousands of cycles apart.
+            boolean running = bear.getCurrentSpeed() > 0.08f || bear.isAngry();
+            stride(limbSwing, limbSwingAmount * (1 - swim), running, globalSpeed, globalDegree);
+            stride(ageInTicks / 3, SwimPose.stroke(swim, limbSwingAmount), false, globalSpeed, globalDegree);
+        }
+        poses(bear);
+    }
+
+    private void stride(float limbSwing, float limbSwingAmount, boolean running, float globalSpeed,
+        float globalDegree) {
+        if (limbSwingAmount > 0) {
+            if (running) { // Running Animation
                 walk(body_main, 0.5f * globalSpeed, 0.6f * globalDegree, true, -0.5F, 0f, limbSwing, limbSwingAmount);
                 flap(body_torso, 0.5f * globalSpeed, 0.2f * globalDegree, true, 0.5F, 0f, limbSwing, limbSwingAmount);
                 flap(
@@ -640,7 +646,9 @@ public class ModelBear extends AdvancedEntityModel<EntityBear> {
             walk(leg_right_2, 0.5f * globalSpeed, 0.8f * globalDegree, false, 2.5F, 0.5f, limbSwing, limbSwingAmount);
             walk(leg_right_foot, 0.5f * globalSpeed, 0.6f * globalDegree, false, 1F, 0f, limbSwing, limbSwingAmount);
         }
+    }
 
+    private void poses(EntityBear bear) {
         // Sitting Animation
         if (bear.sitProgress > 0) {
             this.progressPosition(body_main, bear.sitProgress, 0.0F, 11.7F, 4.0F, 40);

@@ -4,8 +4,6 @@
  */
 package industries.angelic.mobrewinduw.client.model;
 
-import net.minecraft.util.MathHelper;
-
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.client.model.AdvancedEntityModel;
 import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
@@ -267,10 +265,7 @@ public class ModelHippo extends AdvancedEntityModel<EntityHippo> {
             this.eye_right.setRotationPoint(-2F, -2.0F, -4.0F);
             this.eye_left.setRotationPoint(2F, -2.0F, -4.0F);
         }
-        if (hippo.isInWater() && !hippo.onGround) {
-            float pitch = MathHelper.clamp_float(hippo.rotationPitch - 10, -25F, 25.0F);
-            this.setRotateAngle(body_main, (float) (pitch * Math.PI / 180F), 0, 0);
-        }
+        SwimPose.tilt(body_main, headPitch, hippo.swimAmount(ageInTicks));
 
         if (!hippo.isSleeping()) {
             this.faceTarget(netHeadYaw, headPitch, 3, head_neck);

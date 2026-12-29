@@ -4,8 +4,6 @@
  */
 package industries.angelic.mobrewinduw.client.model;
 
-import net.minecraft.util.MathHelper;
-
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.client.model.AdvancedEntityModel;
 import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
@@ -500,14 +498,11 @@ public class ModelBigCat extends AdvancedEntityModel<EntityBigCat> {
             this.faceTarget(netHeadYaw, headPitch, 3, head_main);
         }
 
-        // Pitch/Yaw handler
-        if (big_cat.isInWater() && !big_cat.onGround) {
-            limbSwing = ageInTicks / 3;
-            limbSwingAmount = 0.5f;
-            this.body_main.rotationPointY += 4; // Model offset to make the Big Cat "sink" in water (while not drowning)
-            this.setRotateAngle(head_neck, -0.18203784098300857F, 0.0F, 0.0F);
-            float pitch = MathHelper.clamp_float(big_cat.rotationPitch - 10, -25F, 25.0F);
-            this.setRotateAngle(body_main, (float) (pitch * Math.PI / 180F), 0, 0);
+        float swim = big_cat.swimAmount(ageInTicks);
+        if (swim > 0) {
+            SwimPose.tilt(body_main, headPitch, swim);
+            head_neck.rotateAngleX += (-0.18203784098300857F - head_neck.defaultRotationX) * swim;
+            body_main.rotationPointY += 4 * swim;
         }
 
         // Movement Animation
@@ -515,7 +510,18 @@ public class ModelBigCat extends AdvancedEntityModel<EntityBigCat> {
         this.tail_1.rotateAngleX = newZ;
         this.tailX = newZ;
         if (big_cat.canMove()) {
-            if (big_cat.getCurrentSpeed() > 0.1f || big_cat.isAngry()) { // Running animation
+            // Blend the two strides by weight. Their clocks can be thousands of cycles apart.
+            boolean running = big_cat.getCurrentSpeed() > 0.1f || big_cat.isAngry();
+            stride(limbSwing, limbSwingAmount * (1 - swim), running, globalSpeed, globalDegree);
+            stride(ageInTicks / 3, SwimPose.stroke(swim, limbSwingAmount), false, globalSpeed, globalDegree);
+        }
+        poses(big_cat);
+    }
+
+    private void stride(float limbSwing, float limbSwingAmount, boolean running, float globalSpeed,
+        float globalDegree) {
+        if (limbSwingAmount > 0) {
+            if (running) { // Running animation
                 bob(body_main, 0.5F * globalSpeed, 0.5F, false, limbSwing, limbSwingAmount);
                 walk(body_main, 0.5f * globalSpeed, 0.5f * globalDegree, true, 0.5F, 0f, limbSwing, limbSwingAmount);
                 walk(head_neck, 0.5f * globalSpeed, -0.5f * globalDegree, true, 0.5F, 0f, limbSwing, limbSwingAmount);
@@ -683,6 +689,9 @@ public class ModelBigCat extends AdvancedEntityModel<EntityBigCat> {
                     limbSwingAmount);
             }
         }
+    }
+
+    private void poses(EntityBigCat big_cat) {
         if (big_cat.aggroProgress != 0) { // Aggro/Stalking animation
             this.head_snout_teeth.scaleX = 1.05F;
             this.progressPosition(body_main, big_cat.aggroProgress, 0, 14, -4, 40);

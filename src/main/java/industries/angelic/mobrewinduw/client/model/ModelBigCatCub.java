@@ -155,12 +155,13 @@ public class ModelBigCatCub extends AdvancedEntityModel<EntityBigCat> {
         // Head Tracking Animation
         this.faceTarget(netHeadYaw, headPitch, 1, head_face);
 
-        // Movement Animation
+        float swim = big_cat.swimAmount(ageInTicks);
+        SwimPose.tilt(main_body, headPitch, swim);
         if (big_cat.canMove()) {
-            this.arm_right.rotateAngleX = MathHelper.cos(limbSwing * 0.5F) * 1.4F * limbSwingAmount;
-            this.arm_left.rotateAngleX = MathHelper.cos(limbSwing * 0.5F + (float) Math.PI) * 1.4F * limbSwingAmount;
-            this.leg_right.rotateAngleX = MathHelper.cos(limbSwing * 0.5F + (float) Math.PI) * 1.4F * limbSwingAmount;
-            this.leg_left.rotateAngleX = MathHelper.cos(limbSwing * 0.5F) * 1.4F * limbSwingAmount;
+            float stride = MathHelper.cos(limbSwing * 0.5F) * limbSwingAmount * (1 - swim);
+            float paddle = MathHelper.cos(ageInTicks * 0.4F) * SwimPose.stroke(swim, limbSwingAmount);
+            arm_right.rotateAngleX = leg_left.rotateAngleX = (stride + paddle) * 1.4F;
+            arm_left.rotateAngleX = leg_right.rotateAngleX = -arm_right.rotateAngleX;
         }
 
         // Sitting Animation

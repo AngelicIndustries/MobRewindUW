@@ -7,6 +7,7 @@ package industries.angelic.mobrewinduw.common.entity;
 import java.util.HashMap;
 import java.util.Map;
 
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.EntityList;
@@ -50,6 +51,8 @@ public abstract class EntityUntamed extends EntityAnimal implements IAnimatedEnt
 
     /** Client and server: how far into the sit and sleep poses it is, 0 to {@link #POSE_TICKS}. */
     public int sitProgress, sleepProgress;
+    private static final int SWIM_TICKS = 6;
+    private int previousSwimTicks, swimTicks;
     /** Negative keeps it awake for that many ticks, positive asleep. */
     public int forceSleep;
     /** Ticks until it may hunt again. */
@@ -159,6 +162,18 @@ public abstract class EntityUntamed extends EntityAnimal implements IAnimatedEnt
 
     public void setMobSize(float size) {
         dataWatcher.updateObject(SIZE, size);
+        // Apply the saved dimensions before the first update. Later, vanilla treats a
+        // restored adult as a growing animal and moves it northwest on every reload.
+        applySize(size);
+    }
+
+    private void applySize(float size) {
+        if (size == sizedFor) return;
+        sizedFor = size;
+        setSize(baseWidth * size, baseHeight * size);
+        setScaleForAge(isChild());
+        // Entity.setSize holds the minimum corner fixed. Center the new box on the mob.
+        setPosition(posX, posY, posZ);
     }
 
     public boolean isMale() {
@@ -409,13 +424,33 @@ public abstract class EntityUntamed extends EntityAnimal implements IAnimatedEnt
         }
         if (isSitting() ? sitProgress < POSE_TICKS : sitProgress > 0) sitProgress += isSitting() ? 1 : -1;
         if (isSleeping() ? sleepProgress < POSE_TICKS : sleepProgress > 0) sleepProgress += isSleeping() ? 1 : -1;
-        float size = getMobSize();
-        if (size != sizedFor) {
-            sizedFor = size;
-            setSize(baseWidth * size, baseHeight * size);
-            setScaleForAge(isChild());
-        }
+        // Client size changes arrive through the data watcher rather than setMobSize.
+        applySize(getMobSize());
         super.onLivingUpdate();
+        if (worldObj.isRemote) {
+            previousSwimTicks = swimTicks;
+            if (!onGround && (isInWater() || swimTicks > 0 && feetInWater())) {
+                swimTicks = Math.min(swimTicks + 1, SWIM_TICKS);
+            } else if (swimTicks > 0) {
+                swimTicks--;
+            }
+        }
+    }
+
+    // Vanilla checks 0.4 blocks above the feet. Keep paddling when just the paws dip below the surface.
+    private boolean feetInWater() {
+        return worldObj
+            .getBlock(
+                MathHelper.floor_double(posX),
+                MathHelper.floor_double(boundingBox.minY),
+                MathHelper.floor_double(posZ))
+            .getMaterial() == Material.water;
+    }
+
+    /** Interpolated weight of the swimming pose, independent of the number of render passes. */
+    public float swimAmount(float ageInTicks) {
+        float partial = MathHelper.clamp_float(ageInTicks - ticksExisted, 0F, 1F);
+        return (previousSwimTicks + (swimTicks - previousSwimTicks) * partial) / SWIM_TICKS;
     }
 
     /** On the server, each tick of an animation: for its sounds and effects. */
