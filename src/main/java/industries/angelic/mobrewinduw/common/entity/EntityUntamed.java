@@ -314,7 +314,7 @@ public abstract class EntityUntamed extends EntityAnimal implements IAnimatedEnt
     public IEntityLivingData onSpawnWithEgg(IEntityLivingData data) {
         data = super.onSpawnWithEgg(data);
         // World generation spawns without asking getCanSpawnHere, in any dimension whose generator spawns animals.
-        if (!spawningFromEgg && !spawnsHere() && !worldObj.isRemote) setDead();
+        if (!spawningFromEgg && !worldObj.isRemote && SpawnRules.builtin(getClass()) && !spawnsHere()) setDead();
         Group group = data instanceof Group && ((Group) data).variant < allSpecies().length ? (Group) data : null;
         if (group == null) group = new Group(pickSpecies());
         becomeSpecies(group.variant);

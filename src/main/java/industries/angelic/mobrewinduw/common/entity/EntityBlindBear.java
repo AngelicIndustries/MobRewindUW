@@ -66,7 +66,7 @@ public final class EntityBlindBear extends EntityBear {
     public IEntityLivingData onSpawnWithEgg(IEntityLivingData data) {
         data = super.onSpawnWithEgg(data);
         // World generation skips getCanSpawnHere.
-        if (!spawningFromEgg && !worldObj.isRemote && !inCave()) setDead();
+        if (!spawningFromEgg && !worldObj.isRemote && SpawnRules.builtin(getClass()) && !inCave()) setDead();
         return data;
     }
 }

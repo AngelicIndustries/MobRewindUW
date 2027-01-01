@@ -18,7 +18,8 @@ server.
 
 Each mob is one of its kind's species, picked from those that live in the biome where it spawns. Land animals spawn
 on the biome's own ground (grass, sand, snow, ...) with light above 8. Manatees and giant salamanders spawn in water.
-All spawn in the Overworld only unless `spawnDimensions` says otherwise. Each spawn egg spawns the species it is
+Built-in spawns use the Overworld unless `spawnDimensions` says otherwise.
+In `external` mode the other spawner chooses the dimensions and habitats. Each spawn egg spawns the species it is
 named for, wherever it is used. Size varies a little from one animal to the next. Some species have several skins
 plus rare ones.
 Males and females of the lion and cave lion look different.
@@ -131,7 +132,7 @@ They drop beef, bones and leather.
 | `manateeSpawnWeight`, `giantSalamanderSpawnWeight`, `wildebeestSpawnWeight` | 5, 4, 8 | spawn weight, 0 turns the kind off |
 | `blindBearSpawnWeight` | 4 | spawn weight of blind bears in dark caves |
 | `speciesOverrides` | empty | species to pick by biome name |
-| `spawnDimensions` | 0 | dimensions where they spawn naturally |
+| `spawnDimensions` | 0 | allowed dimensions for built-in spawning |
 | `sleepBehaviour` | true | mobs sleep outside their active hours |
 | `angrySleepers` | true | sleeping predators wake and attack nearby players |
 | `hunting` | true | hungry predators hunt other mobs |
